@@ -1,0 +1,303 @@
+/* ChatGPT Flow - Styles */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #333;
+  background: #f8f9fa;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body { display: flex; flex-direction: column; }
+
+.container {
+  padding: 14px;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* --- Sections --- */
+.section {
+  background: white;
+  border-radius: 8px;
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+}
+
+.section h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 8px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+/* --- Current Conversation --- */
+.current-conv { }
+
+.conv-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conv-meta {
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 12px;
+}
+
+.conv-meta .sep { margin: 0 6px; color: #d1d5db; }
+.conv-id { font-family: ui-monospace, monospace; font-size: 11px; }
+
+/* --- Buttons --- */
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-primary {
+  background: #2563eb;
+  color: white;
+  flex: 1;
+}
+.btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+
+.btn-secondary {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+}
+.btn-secondary:hover:not(:disabled) { background: #e5e7eb; }
+
+.btn-small {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+/* --- Conversation List --- */
+.conv-list {
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.conv-item {
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+  border: 1px solid transparent;
+}
+.conv-item:hover { background: #f3f4f6; }
+.conv-item.active { border-color: #2563eb; background: #eff6ff; }
+
+.conv-item-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #111827;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conv-item-meta {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+
+.empty-state {
+  text-align: center;
+  color: #9ca3af;
+  padding: 20px 0;
+  font-size: 13px;
+}
+
+/* --- Preview --- */
+.preview-box {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 11px;
+  font-family: ui-monospace, monospace;
+  max-height: 200px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+/* --- Distill Log --- */
+.distill-log {
+  background: #1f2937;
+  color: #9ca3af;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  font-size: 11px;
+  font-family: ui-monospace, monospace;
+  line-height: 1.6;
+  max-height: 180px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+/* --- Advanced Section --- */
+.advanced {
+  border: 1px solid #e5e7eb;
+}
+
+.advanced summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6b7280;
+  padding: 2px 0;
+}
+.advanced summary:hover { color: #374151; }
+
+.advanced-content {
+  margin-top: 12px;
+}
+
+.hint {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-bottom: 10px;
+}
+
+.config-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.config-row label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7280;
+  min-width: 60px;
+}
+
+.config-row select, .config-row input {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 12px;
+  background: white;
+}
+
+.config-row select:focus, .config-row input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+/* --- Distill Output --- */
+.distill-output {
+  margin-top: 12px;
+}
+
+.distill-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.distill-actions h4 {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.distill-content {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 14px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #374151;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.distill-content h3 { font-size: 15px; font-weight: 700; color: #111827; margin: 16px 0 8px 0; }
+.distill-content h4 { font-size: 14px; font-weight: 600; color: #1f2937; margin: 14px 0 6px 0; }
+.distill-content h5 { font-size: 13px; font-weight: 600; color: #374151; margin: 12px 0 4px 0; }
+
+.distill-content ul { padding-left: 18px; margin: 6px 0; }
+.distill-content li { margin-bottom: 4px; }
+.distill-content strong { color: #111827; }
+.distill-content hr { border: none; border-top: 1px solid #e5e7eb; margin: 12px 0; }
+
+.distill-content .code-block {
+  background: #1f2937;
+  color: #e5e7eb;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-family: ui-monospace, monospace;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+
+.distill-content .code-block code {
+  background: none;
+  color: inherit;
+}
+
+/* --- Status Bar --- */
+.status-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: #6b7280;
+  background: #f8f9fa;
+  border-top: 1px solid #e5e7eb;
+  min-height: 28px;
+}
+
+.status-bar.error { color: #dc2626; background: #fef2f2; }
+.status-bar.success { color: #16a34a; background: #f0fdf4; }
+
+/* --- Scrollbar --- */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #9ca3af; }

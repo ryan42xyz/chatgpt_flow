@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatGPT Flow</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Current Conversation -->
+    <section class="section current-conv">
+      <div class="conv-title" id="convTitle">Loading...</div>
+      <div class="conv-meta">
+        <span id="turnCount">0 messages</span>
+        <span class="sep">|</span>
+        <span id="convId" class="conv-id">--</span>
+      </div>
+
+      <div class="actions">
+        <button id="downloadBtn" class="btn btn-primary">Download Markdown</button>
+        <button id="refreshBtn" class="btn btn-secondary">Refresh</button>
+      </div>
+    </section>
+
+    <!-- Preview -->
+    <section class="section" id="previewSection" style="display:none;">
+      <h3>Preview</h3>
+      <pre class="preview-box" id="previewBox"></pre>
+    </section>
+
+    <!-- Conversation List -->
+    <section class="section">
+      <div class="section-header">
+        <h3>Saved Conversations</h3>
+        <button id="downloadAllBtn" class="btn btn-small btn-secondary">Download All</button>
+      </div>
+      <div id="convList" class="conv-list">
+        <div class="empty-state">No conversations captured yet</div>
+      </div>
+    </section>
+
+    <!-- Advanced: Distillation -->
+    <details class="section advanced">
+      <summary>Distill: Extract Core Insights</summary>
+      <div class="advanced-content">
+        <p class="hint">Distill via local OpenCode server — extracts core insights, mental models, decisions, and open tensions.</p>
+
+        <div class="config-row">
+          <label for="opencodeUrl">OpenCode:</label>
+          <input type="text" id="opencodeUrl" placeholder="http://localhost:4096" value="http://localhost:4096">
+        </div>
+
+        <div class="config-row">
+          <label for="modelName">Model:</label>
+          <input type="text" id="modelName" placeholder="openai/gpt-5.2" value="openai/gpt-5.2">
+        </div>
+
+        <button id="distillBtn" class="btn btn-primary" style="margin-top:8px;">Distill Conversation</button>
+
+        <!-- Live log -->
+        <pre class="distill-log" id="distillLog" style="display:none;"></pre>
+
+        <div id="distillOutput" class="distill-output" style="display:none;">
+          <div class="distill-actions">
+            <h4>Distilled Insights</h4>
+            <button id="downloadDistillBtn" class="btn btn-small btn-secondary">Download .md</button>
+          </div>
+          <div id="distillContent" class="distill-content"></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- Status Bar -->
+    <div class="status-bar" id="statusBar"></div>
+  </div>
+
+  <script src="markdown.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

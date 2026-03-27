@@ -1,0 +1,283 @@
+#!/usr/bin/env bash
+# LLM CLI Tool - 便捷的命令行接口
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+MODEL="qwen7b-work"
+PROMPT_DIR="$SCRIPT_DIR/prompt"
+TMP_DIR="$SCRIPT_DIR/tmp"
+LOG_DIR="$SCRIPT_DIR/logs"
+
+mkdir -p "$TMP_DIR" "$LOG_DIR"
+
+# 显示帮助信息
+show_help() {
+    cat << EOF
+用法: $0 <command> [options]
+
+Commands:
+  exec <prompt>          直接执行 prompt
+  exec -f <file>         从文件读取 prompt
+  cmd [text/file]        命令助手模式（使用 cmd_sidecar.txt 模板）
+  extract [text/file]    结构化提取模式
+  validate [text/file]   校验验证模式
+  rewrite [text/file]    文本重写模式
+  summary [text/file]    对话总结模式
+  chat                   交互式聊天模式
+  
+Options:
+  -f, --file <file>      从文件读取输入
+  -o, --output <file>    指定输出文件（默认保存到 tmp/）
+  -m, --model <model>    指定模型（默认: qwen7b-work）
+  -p, --prompt <file>    附加自定义 prompt 模板文件（会覆盖预定义模板）
+  -h, --help            显示帮助信息
+
+示例:
+  $0 exec "请总结这段文字..."
+  $0 exec -f input.txt
+  $0 exec --prompt="prompt/custom.txt" "你的问题"
+  $0 cmd "给我tar 命令，用于 pack/unpack folder"
+  $0 cmd -f command_request.txt
+  $0 extract "会议记录内容..."
+  $0 extract -f meeting.txt
+  $0 extract --prompt="prompt/custom.txt" "会议记录..."
+  $0 validate -f document.txt
+  $0 rewrite "需要优化的文字..."
+  $0 summary "对话内容..."
+  $0 summary -f conversation.txt
+  $0 chat
+
+EOF
+}
+
+# 获取输入内容
+get_input() {
+    local input_source="$1"
+    if [ "$input_source" = "-" ] || [ -z "$input_source" ]; then
+        # 从标准输入读取
+        cat
+    elif [ -f "$input_source" ]; then
+        # 从文件读取
+        cat "$input_source"
+    else
+        # 直接使用提供的文本
+        echo "$input_source"
+    fi
+}
+
+# 执行 LLM 请求
+run_llm() {
+    local prompt_text="$1"
+    local output_file="$2"
+    local model="${3:-$MODEL}"
+    local custom_prompt_file="${4:-}"
+    
+    # 如果指定了自定义 prompt，先加载它作为前缀
+    if [ -n "$custom_prompt_file" ]; then
+        if [ ! -f "$custom_prompt_file" ]; then
+            echo "错误: 自定义 Prompt 文件不存在: $custom_prompt_file" >&2
+            exit 1
+        fi
+        local custom_prompt=$(cat "$custom_prompt_file")
+        prompt_text="${custom_prompt}"$'\n'"${prompt_text}"
+    fi
+    
+    local timestamp=$(date +"%Y%m%d_%H%M%S")
+    if [ -z "$output_file" ]; then
+        output_file="$TMP_DIR/output_${timestamp}.txt"
+    fi
+    
+    echo "$prompt_text" | ollama run "$model" | tee "$output_file"
+    echo "" >&2
+    echo "✅ Output saved to: $output_file" >&2
+}
+
+# 使用模板模式
+run_template_mode() {
+    local mode="$1"
+    local input="$2"
+    local output_file="$3"
+    local model="${4:-$MODEL}"
+    local custom_prompt_file="${5:-}"
+    
+    local prompt_file=""
+    
+    # 如果指定了自定义 prompt，优先使用
+    if [ -n "$custom_prompt_file" ]; then
+        if [ ! -f "$custom_prompt_file" ]; then
+            echo "错误: 自定义 Prompt 文件不存在: $custom_prompt_file" >&2
+            exit 1
+        fi
+        prompt_file="$custom_prompt_file"
+    else
+        # 否则使用预定义模板
+        case "$mode" in
+            cmd)
+                prompt_file="$PROMPT_DIR/cmd_sidecar.txt"
+                ;;
+            extract)
+                prompt_file="$PROMPT_DIR/extract.txt"
+                ;;
+            validate)
+                prompt_file="$PROMPT_DIR/validate.txt"
+                ;;
+            rewrite)
+                prompt_file="$PROMPT_DIR/rewrite.txt"
+                ;;
+            summary)
+                prompt_file="$PROMPT_DIR/summary.txt"
+                ;;
+            *)
+                echo "错误: 未知模式 '$mode'" >&2
+                exit 1
+                ;;
+        esac
+        
+        if [ ! -f "$prompt_file" ]; then
+            echo "错误: Prompt 文件不存在: $prompt_file" >&2
+            exit 1
+        fi
+    fi
+    
+    local full_prompt=$(cat "$prompt_file")
+    local input_text=$(get_input "$input")
+    full_prompt="${full_prompt}"$'\n'"${input_text}"
+    
+    local timestamp=$(date +"%Y%m%d_%H%M%S")
+    if [ -z "$output_file" ]; then
+        output_file="$TMP_DIR/${mode}_${timestamp}.txt"
+    fi
+    
+    echo "$full_prompt" | ollama run "$model" | tee "$output_file"
+    echo "" >&2
+    echo "✅ Output saved to: $output_file" >&2
+}
+
+# 交互式聊天模式
+chat_mode() {
+    local model="${1:-$MODEL}"
+    echo "💬 进入交互式聊天模式 (模型: $model)" >&2
+    echo "输入 'exit' 或 'quit' 退出" >&2
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" >&2
+    echo "" >&2
+    
+    while true; do
+        echo -n "你: " >&2
+        read -r user_input
+        
+        if [ -z "$user_input" ]; then
+            continue
+        fi
+        
+        if [ "$user_input" = "exit" ] || [ "$user_input" = "quit" ] || [ "$user_input" = "q" ]; then
+            echo "再见!" >&2
+            break
+        fi
+        
+        echo -n "AI: " >&2
+        echo "$user_input" | ollama run "$model"
+        echo "" >&2
+    done
+}
+
+# 解析参数
+COMMAND=""
+INPUT=""
+OUTPUT=""
+USE_FILE=false
+CUSTOM_MODEL=""
+CUSTOM_PROMPT=""
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        -h|--help)
+            show_help
+            exit 0
+            ;;
+        -f|--file)
+            USE_FILE=true
+            INPUT="$2"
+            shift 2
+            ;;
+        -o|--output)
+            OUTPUT="$2"
+            shift 2
+            ;;
+        -m|--model)
+            CUSTOM_MODEL="$2"
+            shift 2
+            ;;
+        -p|--prompt)
+            CUSTOM_PROMPT="$2"
+            shift 2
+            ;;
+        exec|cmd|extract|validate|rewrite|summary|chat)
+            COMMAND="$1"
+            shift
+            # 如果还有参数且不是选项，作为输入
+            if [ $# -gt 0 ] && [[ ! "$1" =~ ^- ]]; then
+                INPUT="$1"
+                shift
+            fi
+            ;;
+        *)
+            # 如果还没有命令，作为命令；否则作为输入
+            if [ -z "$COMMAND" ]; then
+                COMMAND="$1"
+            else
+                INPUT="$1"
+            fi
+            shift
+            ;;
+    esac
+done
+
+# 如果没有命令，显示帮助
+if [ -z "$COMMAND" ]; then
+    show_help
+    exit 0
+fi
+
+# 确定使用的模型
+FINAL_MODEL="${CUSTOM_MODEL:-$MODEL}"
+
+# 执行相应的命令
+case "$COMMAND" in
+    exec)
+        if [ "$USE_FILE" = true ] && [ -n "$INPUT" ]; then
+            # 从文件读取
+            if [ ! -f "$INPUT" ]; then
+                echo "错误: 文件不存在: $INPUT" >&2
+                exit 1
+            fi
+            prompt_text=$(cat "$INPUT")
+        elif [ -z "$INPUT" ]; then
+            # 从标准输入读取
+            prompt_text=$(cat)
+        else
+            # 直接使用提供的文本
+            prompt_text="$INPUT"
+        fi
+        run_llm "$prompt_text" "$OUTPUT" "$FINAL_MODEL" "$CUSTOM_PROMPT"
+        ;;
+    
+    cmd|extract|validate|rewrite|summary)
+        if [ -z "$INPUT" ] && [ "$USE_FILE" != true ]; then
+            # 如果没有输入，从标准输入读取
+            INPUT="-"
+        fi
+        run_template_mode "$COMMAND" "$INPUT" "$OUTPUT" "$FINAL_MODEL" "$CUSTOM_PROMPT"
+        ;;
+    
+    chat)
+        chat_mode "$FINAL_MODEL"
+        ;;
+    
+    *)
+        echo "错误: 未知命令 '$COMMAND'" >&2
+        echo "使用 '$0 --help' 查看帮助" >&2
+        exit 1
+        ;;
+esac
+
